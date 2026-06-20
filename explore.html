@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Explorar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1>Explorar</h1>
+<a href="feed.html">Feed</a>
+
+<div id="users"></div>
+
+<script src="supabase.js"></script>
+<script>
+async function load(){
+  const {data} = await sb.from("profiles").select("*")
+  users.innerHTML = ""
+  data.forEach(u=>{
+    users.innerHTML += `<div class="card">${u.username || "sem username"}</div>`
+  })
+}
+load()
+</script>
+</body>
+</html>

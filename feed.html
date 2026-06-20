@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Feed JPvano</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1>Feed</h1>
+
+<a href="profile.html">Perfil</a> | <a href="messages.html">Mensagens</a> | <a href="explore.html">Explorar</a>
+
+<div class="card">
+<input id="postText" placeholder="O que está pensando?">
+<button onclick="post()">Postar</button>
+</div>
+
+<div id="feed"></div>
+
+<script src="supabase.js"></script>
+<script>
+let user;
+
+async function init(){
+  const {data} = await sb.auth.getUser()
+  user = data.user
+  load()
+}
+
+async function post(){
+  await sb.from("posts").insert({
+    user_id:user.id,
+    content:postText.value
+  })
+  postText.value=""
+  load()
+}
+
+async function load(){
+  const {data} = await sb.from("posts").select("*").order("id",{ascending:false})
+  feed.innerHTML=""
+  data.forEach(p=>{
+    feed.innerHTML += `
+      <div class="card">
+        <p>${p.content}</p>
+        <button onclick="like(${p.id})">❤️</button>
+      </div>`
+  })
+}
+
+async function like(id){
+  await sb.from("likes").insert({user_id:user.id,post_id:id})
+}
+
+init()
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JPvano Ultra - Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1>JPvano ULTRA</h1>
+
+<div class="card">
+<h3>Login / Cadastro</h3>
+<input id="email" placeholder="email">
+<input id="password" type="password" placeholder="senha">
+<button onclick="login()">Login</button>
+<button onclick="signup()">Cadastro</button>
+</div>
+
+<script src="supabase.js"></script>
+<script>
+async function signup(){
+  await sb.auth.signUp({email:email.value,password:password.value})
+  alert("Conta criada")
+}
+
+async function login(){
+  const {data} = await sb.auth.signInWithPassword({
+    email:email.value,
+    password:password.value
+  })
+  if(data.user){
+    location.href="feed.html"
+  }
+}
+</script>
+</body>
+</html>

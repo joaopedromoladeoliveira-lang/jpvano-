@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mensagens</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1>Chat</h1>
+<a href="feed.html">Feed</a>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="mensagem">
+<button onclick="send()">Enviar</button>
+
+<script src="supabase.js"></script>
+<script>
+let user;
+
+async function init(){
+  const {data} = await sb.auth.getUser()
+  user = data.user
+  load()
+}
+
+async function send(){
+  await sb.from("messages").insert({
+    sender_id:user.id,
+    receiver_id:user.id,
+    text:msg.value
+  })
+  msg.value=""
+}
+
+async function load(){
+  const {data} = await sb.from("messages").select("*").order("id",{ascending:true})
+  chat.innerHTML=""
+  data.forEach(m=>{
+    chat.innerHTML += `<p>${m.text}</p>`
+  })
+}
+
+sb.channel("msg")
+.on("postgres_changes",{event:"*",schema:"public",table:"messages"},load)
+.subscribe()
+
+init()
+</script>
+</body>
+</html>
